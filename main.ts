@@ -24,29 +24,29 @@ const CURVE_FEE = 0.0125; // protocol + creator fee paid on the sell side of the
 // Tuned on the dev window by hand (see README): loose enough to trade often,
 // strict enough to skip bundled launches and instant dumps.
 const P = {
-  minAge: 3, // slots since CreateEvent before a first buy
-  maxAge: 80, // first buys only in a coin's first ~30 seconds of slots
-  window: 30, // entry tape window, in slots
-  recentWindow: 8, // acceleration window, in slots
-  minNetSol: 0.8, // net buy SOL (buys minus sells) over the entry window
-  minRecentNetSol: 0.3, // net buy SOL over the recent window (acceleration)
-  minBuys: 5, // buy trades in the entry window
-  minBuyers: 4, // distinct non-creator buyers in the entry window
-  minUp: 0.1, // price now vs window-start price, minus 1
-  nearHigh: 0.97, // price now must be at least this share of the window high
-  maxBuyerShare: 0.5, // largest single buyer's share of window buy SOL
-  minRqSol: 1, // real SOL reserve at entry, lower bound
+  minAge: 0, // slots since CreateEvent before a first buy: buy the launch itself
+  maxAge: 8, // first buys only in a coin's first few slots
+  window: 10, // entry tape window, in slots
+  recentWindow: 5, // acceleration window, in slots
+  minNetSol: 0.05, // net buy SOL (buys minus sells) over the entry window
+  minRecentNetSol: 0.02, // net buy SOL over the recent window (acceleration)
+  minBuys: 2, // buy trades in the entry window
+  minBuyers: 2, // distinct non-creator buyers in the entry window
+  minUp: 0, // no run-up requirement: the launch IS the entry
+  nearHigh: 0.8, // price now must be at least this share of the window high
+  maxBuyerShare: 0.8, // largest single buyer's share of window buy SOL
+  minRqSol: 0.3, // real SOL reserve at entry, lower bound
   maxRqSol: 30, // real SOL reserve at entry, upper bound
-  firstSol: 0.12, // SOL of the first buy
+  firstSol: 0.1, // SOL of the first buy
   addSol: 0, // no add-on: first tests showed adds chase peaks that then retrace
-  maxStakeSol: 0.12, // most SOL ever put into one coin
+  maxStakeSol: 0.1, // most SOL ever put into one coin
   addStep: 0.1, // add only once price is this far above the last buy's price
-  buySlipBps: 2000, // slippage allowed on buys; sells always go out at 10000
+  buySlipBps: 10000, // slippage allowed on buys; sells always go out at 10000
   tp: 0.15, // take profit: sell all once value is cost * (1 + tp)
-  sl: 0.07, // stop loss: sell all once value is cost * (1 - sl)
-  trailArm: 0.1, // trailing stop arms once value reached cost * (1 + trailArm)
-  trail: 0.1, // ... then exit on a fall of this share from the best value
-  maxHold: 240, // exit after this many slots held (unless far above cost)
+  sl: 0.12, // stop loss: sell all once value is cost * (1 - sl)
+  trailArm: 1000, // trailing stop off: exits are TP / SL / time only
+  trail: 0.2, // ... then exit on a fall of this share from the best value
+  maxHold: 15, // exit after this many slots held (unless far above cost)
   holdIfUp: 0.3, // ... unless value is at least cost * (1 + holdIfUp)
   staleSlots: 400, // exit when no trade hit the coin for this long
   fadeWindow: 20, // exit when net SOL over this window falls below -fadeNetSol
@@ -314,7 +314,7 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
     const capSol = Math.floor(Number(state.maxBuyLamports(mint))) / LAMPORTS;
     let amount = Math.min(capSol, want);
     if (amount > free - tx) amount = free - tx;
-    if (amount < 0.01) continue;
+    if (amount < 0.005) continue;
     const lamports = BigInt(Math.floor(amount * LAMPORTS));
     orders.push({ side: 'buy', mint, quote_lamports: lamports, max_slippage_bps: P.buySlipBps });
     free -= amount + tx;
