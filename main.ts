@@ -28,13 +28,13 @@ const P = {
   maxAge: 80, // first buys only in a coin's first ~30 seconds of slots
   window: 30, // entry tape window, in slots
   recentWindow: 8, // acceleration window, in slots
-  minNetSol: 1.5, // net buy SOL (buys minus sells) over the entry window
-  minRecentNetSol: 0.6, // net buy SOL over the recent window (acceleration)
-  minBuys: 8, // buy trades in the entry window
-  minBuyers: 6, // distinct non-creator buyers in the entry window
-  minUp: 0.15, // price now vs window-start price, minus 1
-  nearHigh: 0.98, // price now must be at least this share of the window high
-  maxBuyerShare: 0.4, // largest single buyer's share of window buy SOL
+  minNetSol: 0.8, // net buy SOL (buys minus sells) over the entry window
+  minRecentNetSol: 0.3, // net buy SOL over the recent window (acceleration)
+  minBuys: 5, // buy trades in the entry window
+  minBuyers: 4, // distinct non-creator buyers in the entry window
+  minUp: 0.1, // price now vs window-start price, minus 1
+  nearHigh: 0.97, // price now must be at least this share of the window high
+  maxBuyerShare: 0.5, // largest single buyer's share of window buy SOL
   minRqSol: 1, // real SOL reserve at entry, lower bound
   maxRqSol: 30, // real SOL reserve at entry, upper bound
   firstSol: 0.12, // SOL of the first buy
