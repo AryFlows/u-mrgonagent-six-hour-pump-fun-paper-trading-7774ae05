@@ -5,9 +5,9 @@
 // after launch. This bot fishes only in the first minutes of a coin's life, buys only
 // when the tape already proves real demand (several distinct buyers, accelerating net
 // SOL inflow, price up and holding near its window high, creator not selling), sizes
-// small, and exits fast and asymmetrically: take profit at +50%, cut at -18%, trail
-// winners, never hold past 900 slots. One add is allowed into strength, so runners
-// get a little more size while false starts stay cheap.
+// small, and exits fast: take profit at +10%, cut at -5%, trail winners once up
+// +6%, never hold past 150 slots. No adds: tests showed adds chase peaks that
+// then retrace (see README for the V1–V7 iteration log).
 //
 // A pace guard keeps the guardrails met: if filled coins lag the pace implied by
 // elapsed block time, the bot buys a tiny probe of the most liquid traded coin and
