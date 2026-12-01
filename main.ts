@@ -25,28 +25,28 @@ const CURVE_FEE = 0.0125; // protocol + creator fee paid on the sell side of the
 // strict enough to skip bundled launches and instant dumps.
 const P = {
   minAge: 5, // slots since CreateEvent before a first buy
-  maxAge: 150, // first buys only in a coin's first ~60 seconds of slots
+  maxAge: 100, // first buys only in a coin's first ~40 seconds of slots
   window: 40, // entry tape window, in slots
   recentWindow: 10, // acceleration window, in slots
-  minNetSol: 0.3, // net buy SOL (buys minus sells) over the entry window
-  minRecentNetSol: 0.15, // net buy SOL over the recent window (acceleration)
-  minBuys: 4, // buy trades in the entry window
-  minBuyers: 3, // distinct non-creator buyers in the entry window
-  minUp: 0.05, // price now vs window-start price, minus 1
-  nearHigh: 0.92, // price now must be at least this share of the window high
-  maxBuyerShare: 0.6, // largest single buyer's share of window buy SOL
-  minRqSol: 0.5, // real SOL reserve at entry, lower bound
+  minNetSol: 0.5, // net buy SOL (buys minus sells) over the entry window
+  minRecentNetSol: 0.2, // net buy SOL over the recent window (acceleration)
+  minBuys: 5, // buy trades in the entry window
+  minBuyers: 4, // distinct non-creator buyers in the entry window
+  minUp: 0.08, // price now vs window-start price, minus 1
+  nearHigh: 0.95, // price now must be at least this share of the window high
+  maxBuyerShare: 0.5, // largest single buyer's share of window buy SOL
+  minRqSol: 1, // real SOL reserve at entry, lower bound
   maxRqSol: 30, // real SOL reserve at entry, upper bound
   firstSol: 0.12, // SOL of the first buy
-  addSol: 0.12, // SOL of the single add-on buy
-  maxStakeSol: 0.24, // most SOL ever put into one coin
+  addSol: 0, // no add-on: first tests showed adds chase peaks that then retrace
+  maxStakeSol: 0.12, // most SOL ever put into one coin
   addStep: 0.1, // add only once price is this far above the last buy's price
   buySlipBps: 2000, // slippage allowed on buys; sells always go out at 10000
-  tp: 0.5, // take profit: sell all once value is cost * (1 + tp)
-  sl: 0.18, // stop loss: sell all once value is cost * (1 - sl)
-  trailArm: 0.25, // trailing stop arms once value reached cost * (1 + trailArm)
-  trail: 0.2, // ... then exit on a fall of this share from the best value
-  maxHold: 900, // exit after this many slots held (unless far above cost)
+  tp: 0.25, // take profit: sell all once value is cost * (1 + tp)
+  sl: 0.1, // stop loss: sell all once value is cost * (1 - sl)
+  trailArm: 0.15, // trailing stop arms once value reached cost * (1 + trailArm)
+  trail: 0.15, // ... then exit on a fall of this share from the best value
+  maxHold: 400, // exit after this many slots held (unless far above cost)
   holdIfUp: 0.3, // ... unless value is at least cost * (1 + holdIfUp)
   staleSlots: 400, // exit when no trade hit the coin for this long
   fadeWindow: 20, // exit when net SOL over this window falls below -fadeNetSol
