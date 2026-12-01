@@ -5,9 +5,9 @@
 // after launch. This bot fishes only in the first minutes of a coin's life, buys only
 // when the tape already proves real demand (several distinct buyers, accelerating net
 // SOL inflow, price up and holding near its window high, creator not selling), sizes
-// small, and exits fast and asymmetrically: bank half at +8%, take profit at
-// +10% on the rest, cut at -5%, trail winners, never hold past 150 slots. One
-// add was tried and dropped: adds chase peaks that then retrace.
+// small, and exits fast and asymmetrically: take profit at +50%, cut at -18%, trail
+// winners, never hold past 900 slots. One add is allowed into strength, so runners
+// get a little more size while false starts stay cheap.
 //
 // A pace guard keeps the guardrails met: if filled coins lag the pace implied by
 // elapsed block time, the bot buys a tiny probe of the most liquid traded coin and
@@ -28,13 +28,13 @@ const P = {
   maxAge: 80, // first buys only in a coin's first ~30 seconds of slots
   window: 30, // entry tape window, in slots
   recentWindow: 8, // acceleration window, in slots
-  minNetSol: 0.8, // net buy SOL (buys minus sells) over the entry window
-  minRecentNetSol: 0.3, // net buy SOL over the recent window (acceleration)
-  minBuys: 5, // buy trades in the entry window
-  minBuyers: 4, // distinct non-creator buyers in the entry window
-  minUp: 0.1, // price now vs window-start price, minus 1
-  nearHigh: 0.97, // price now must be at least this share of the window high
-  maxBuyerShare: 0.5, // largest single buyer's share of window buy SOL
+  minNetSol: 1.5, // net buy SOL (buys minus sells) over the entry window
+  minRecentNetSol: 0.6, // net buy SOL over the recent window (acceleration)
+  minBuys: 8, // buy trades in the entry window
+  minBuyers: 6, // distinct non-creator buyers in the entry window
+  minUp: 0.15, // price now vs window-start price, minus 1
+  nearHigh: 0.98, // price now must be at least this share of the window high
+  maxBuyerShare: 0.4, // largest single buyer's share of window buy SOL
   minRqSol: 1, // real SOL reserve at entry, lower bound
   maxRqSol: 30, // real SOL reserve at entry, upper bound
   firstSol: 0.12, // SOL of the first buy
@@ -92,7 +92,6 @@ interface Held {
   lastAddPrice: number;
   lastValue: number;
   probe: boolean;
-  tookPartial: boolean;
 }
 
 const tapes = new Map<Pubkey, Tape>();
@@ -261,21 +260,6 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
     if (value > h.peakValue) h.peakValue = value;
     h.lastValue = value;
     const t = tapeOf(mint);
-    // Bank half early: sell half the tokens once the position is up 8%, then let
-    // the rest ride toward the full take-profit with the trailing stop guarding it.
-    let sellPending = false;
-    for (const po of state.pending.values()) {
-      if (po.order.mint === mint && po.order.side === 'sell') sellPending = true;
-    }
-    if (!h.probe && !h.tookPartial && !sellPending && value >= cost * 1.08) {
-      const half = BigInt(pos.token_amount) / 2n;
-      if (half > 0n && half < BigInt(pos.token_amount) && orders.length < cap) {
-        orders.push({ side: 'sell', mint, token_amount: half, max_slippage_bps: 10_000 });
-        h.tookPartial = true;
-        h.peakValue = 0;
-        continue;
-      }
-    }
     const tp = h.probe ? P.probeTp : P.tp;
     const sl = h.probe ? P.probeSl : P.sl;
     const hold = h.probe ? P.probeHold : P.maxHold;
@@ -289,6 +273,10 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
     if (!exit && now - t.lastTradeSlot > P.staleSlots) exit = true;
     if (!exit) continue;
     h.exiting = true;
+    let sellPending = false;
+    for (const po of state.pending.values()) {
+      if (po.order.mint === mint && po.order.side === 'sell') sellPending = true;
+    }
     if (sellPending) continue;
     if (orders.length >= cap) break;
     orders.push({ side: 'sell', mint, token_amount: pos.token_amount, max_slippage_bps: 10_000 });
@@ -340,7 +328,6 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
         lastAddPrice: price,
         lastValue: 0,
         probe: false,
-        tookPartial: false,
       });
       t.entries++;
       slotsLeft--;
@@ -386,7 +373,6 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
           lastAddPrice: Number(curve.virtual_quote_reserves) / Number(curve.virtual_token_reserves),
           lastValue: 0,
           probe: true,
-          tookPartial: false,
         });
         t.entries++;
       }
